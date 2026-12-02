@@ -1,0 +1,242 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OC 7800X3D Hynix</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : fiche de réglages BIOS à suivre devant l'écran
+   IDEA la fiche technique qu'on garde à côté du BIOS, un profil à la fois
+   PICTURE jauges de tension par rapport à la limite, qui bougent avec le profil choisi
+   COLOUR ciel #4fb3e8, blanc, encre #10223a, orange #ff7a1a pour les limites ; nuit #0b1726
+   TYPE Outfit 600 + Inter
+   LAYOUT bande ciel (titre, profil conseillé, choix du profil), puis timings | jauges, puis CPU, étapes, tests */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--sky:light-dark(#4fb3e8,#173a5c);--skyink:light-dark(#0b2236,#e8f1fa);--soft:light-dark(#eef6fc,#12233a);--line:light-dark(#d5e3ef,#24384f);--mute:light-dark(#4a5d72,#9fb3c8);--hot:#ff7a1a;--fill:light-dark(#1f7fc0,#4fb3e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:8px}
+p{margin:0 0 10px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.top .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.lead{font-size:18px;max-width:40em;margin-top:12px}
+.hw{font-size:14px;opacity:.85;margin-top:10px}
+.pick{display:grid;gap:8px}
+.pick button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;padding:12px 16px;border-radius:10px;background:color-mix(in srgb,var(--bg) 78%,transparent);color:var(--ink);border:2px solid transparent;min-height:44px}
+.pick button:hover{border-color:var(--ink)}
+.pick button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.pick button[aria-pressed=true]{background:var(--bg);border-color:var(--ink)}
+.pick b{font:600 22px Outfit,sans-serif;white-space:nowrap;grid-row:span 2}
+.pick span{font-size:14px;color:var(--mute)}
+.pick em{font-style:normal;font-weight:600;font-size:15px}
+.tag{display:inline-block;background:var(--hot);color:#fff;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.panel{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.v small{display:block;white-space:normal;font-weight:400;font-size:13px;color:var(--mute)}
+td.was{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.chg td.v{color:var(--fill)}
+.die{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:14px}
+.die button{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;border:1px solid var(--line);font-weight:500;min-height:30px;display:inline-flex;align-items:center}
+.die button:hover{border-color:var(--ink)}
+.die button:focus-visible{outline:3px solid var(--hot)}
+.die button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gauge{margin-bottom:16px}
+.gl{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.gl b{font:600 20px Outfit,sans-serif;white-space:nowrap}
+.track{position:relative;height:16px;border-radius:99px;background:var(--soft);margin-top:6px;border:1px solid var(--line)}
+.bar{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--fill);transition:width .35s ease}
+.lim{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--hot);border-radius:2px}
+.gs{font-size:13px;color:var(--mute);margin-top:4px}
+.gs .h{color:var(--hot);font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:6px}
+.kv div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kv span{display:block;font-size:13px;color:var(--mute)}
+.kv b{font:600 21px Outfit,sans-serif;white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--soft)}
+.path{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 14px;overflow-wrap:anywhere}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:s}
+.steps li{position:relative;padding:44px 14px 0 0}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:32px;height:32px;border-radius:50%;background:var(--fill);color:#fff;font:600 16px/32px Outfit,sans-serif;text-align:center}
+.steps li::after{content:"";position:absolute;top:15px;left:36px;right:4px;height:3px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps b{display:block;font-family:Outfit,sans-serif;font-size:18px;font-weight:600}
+.steps span{font-size:14px;color:var(--mute)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+.no li{margin-bottom:6px}
+.no li::marker{color:var(--hot)}
+ul{padding-left:20px;margin:0}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.top .in,.grid2{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.steps li{padding:2px 0 14px 46px}.steps li::after{display:none}.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+
+<header class="band top">
+ <div class="in">
+  <div>
+   <h1>Overclock du 7800X3D, réglage par réglage</h1>
+   <p class="lead">Profil conseillé : <strong>DDR5-6200 CL30 en 1:1</strong> avec des timings serrés, et un <strong>Curve Optimizer à -25</strong> sur le processeur.</p>
+   <p class="hw">Ryzen 7 7800X3D · MSI B650 Gaming Plus WiFi (BIOS 1.O4, AGESA 1.3.0.1d) · Corsair 2×16 Go 6000 CL30 SK Hynix</p>
+  </div>
+  <div class="pick" role="group" aria-label="Profil mémoire">
+   <button id="p6000" data-p="6000" aria-pressed="false"><b>6000</b><em>Le plus sûr</em><span>Mêmes réglages qu'EXPO, sous-timings serrés</span></button>
+   <button id="p6200" data-p="6200" aria-pressed="true"><b>6200</b><em>Conseillé <span class="tag">meilleur rapport</span></em><span>Tient sur la plupart des 7800X3D</span></button>
+   <button id="p6400" data-p="6400" aria-pressed="false"><b>6400</b><em>Si le processeur suit</em><span>Dépend du contrôleur mémoire, pas de la RAM</span></button>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="in grid2">
+  <div>
+   <h2 id="ramTitle">Timings</h2>
+   <div class="die" role="group" aria-label="Puce Hynix"><span>Puce Hynix (voir ZenTimings) :</span><button id="dA" data-d="A" aria-pressed="true">A-die</button><button id="dM" data-d="M" aria-pressed="false">M-die</button></div>
+   <div class="path">OC › Advanced DRAM Configuration · tout ce qui n'est pas listé reste en Auto</div>
+   <div class="scroll"><table><thead><tr><th>Réglage</th><th>EXPO actuel</th><th>À mettre</th></tr></thead><tbody id="tim"></tbody></table></div>
+   <p class="note" style="margin-top:10px">tREFI élevé = moins de rafraîchissements, plus de performance. La Hynix devient instable au-delà de 50 °C (HWiNFO, « SPD Hub Temperature ») : si la RAM chauffe, rester à 50 000.</p>
+  </div>
+  <div>
+   <h2>Tensions et fréquences</h2>
+   <div class="panel">
+    <div id="gauges"></div>
+    <div class="kv" id="kv"></div>
+    <p class="note" style="margin-top:12px">Le trait orange est la limite à ne pas dépasser au quotidien. VDDP et VDD_MISC restent en Auto.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="in grid2">
+  <div>
+   <h2>Processeur : Curve Optimizer</h2>
+   <p>Le 7800X3D n'a ni multiplicateur, ni Vcore manuel. Le Curve Optimizer baisse la tension de chaque cœur : le processeur garde son boost (~5,05 GHz) plus longtemps, en chauffant moins.</p>
+   <div class="path">OC › Advanced CPU Configuration › AMD Overclocking › Precision Boost Overdrive</div>
+   <div class="scroll"><table><thead><tr><th>Réglage</th><th>Valeur</th></tr></thead><tbody>
+    <tr><td>Precision Boost Overdrive</td><td class="v">Advanced</td></tr>
+    <tr><td>PBO Limits</td><td class="v">Motherboard</td></tr>
+    <tr><td>Curve Optimizer</td><td class="v">All Cores</td></tr>
+    <tr><td>All Core Curve Optimizer Sign</td><td class="v">Negative</td></tr>
+    <tr class="chg"><td>All Core Curve Optimizer Magnitude</td><td class="v">20 → 25 → 30</td></tr>
+    <tr><td>Boost Override, Scalar</td><td class="v">Ne pas toucher</td></tr>
+    <tr><td>Platform Thermal Throttle Limit</td><td class="v">Auto (89 °C)</td></tr>
+    <tr><td>Vcore</td><td class="v">Auto, jamais manuel</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Comment monter</h3>
+   <ul>
+    <li>Commencer à <strong>-20</strong>, valider, puis -25, puis -30.</li>
+    <li>Un CO trop fort plante souvent <strong>au repos</strong> ou en charge légère (reboot sur le bureau), pas en charge lourde.</li>
+    <li>Si un ou deux cœurs ne tiennent pas -30 : passer en <strong>Per Core</strong>, -30 partout et -15 à -20 sur les cœurs fragiles (CoreCycler les désigne).</li>
+   </ul>
+   <div class="kv" style="margin-top:16px">
+    <div><span>Vcore en jeu, à -25/-30</span><b>≈ 1,05–1,15 V</b></div>
+    <div><span>Températures</span><b>≈ -5 à -10 °C</b></div>
+    <div><span>VSOC, limite absolue</span><b style="color:var(--hot)">1,30 V</b></div>
+   </div>
+   <p class="note" style="margin-top:10px">Valeurs typiques, chaque puce est différente.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>L'ordre à suivre, un changement à la fois</h2>
+  <ol class="steps">
+   <li><b>Base propre</b><span>Restore Defaults, EXPO Profile 1, Power Down Enable sur Disabled.</span></li>
+   <li><b>Curve Optimizer</b><span>-20 puis -25 / -30, RAM laissée en EXPO.</span></li>
+   <li><b>6000 serré</b><span>Timings du profil 6000, mêmes tensions qu'EXPO.</span></li>
+   <li><b>6200</b><span>FCLK 2067, VSOC 1,25 V. Le profil conseillé.</span></li>
+   <li><b>6400</b><span>Seulement si 6200 est parfaitement stable.</span></li>
+  </ol>
+  <p class="note" style="margin-top:18px">Premier démarrage après un changement de RAM : 1 à 2 minutes d'écran noir (entraînement mémoire), ne pas couper. S'il ne redémarre plus : Clear CMOS (cavalier JBAT1 ou pile) et reprendre l'étape précédente.</p>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="in cols3">
+  <div>
+   <h3>Valider chaque étape</h3>
+   <ul>
+    <li>RAM : TestMem5, profil <strong>anta777 Absolut</strong>, 3 cycles sans erreur.</li>
+    <li>Puis y-cruncher (VST + VT3).</li>
+    <li>CPU : CoreCycler au moins 1 h, puis une journée normale.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Erreurs cachées</h3>
+   <p>Observateur d'événements › Journaux Windows › Système, source <strong>WHEA-Logger</strong>. Un WHEA 19 = FCLK trop haut ou CO trop fort, même si tout semble stable.</p>
+   <p>Une erreur TestMem5 : défaire le dernier changement, ou +0,02 V (VDD pour les timings, VSOC/VDDIO pour la fréquence).</p>
+  </div>
+  <div>
+   <h3>À ne jamais faire</h3>
+   <ul class="no">
+    <li>VSOC au-dessus de 1,30 V.</li>
+    <li>VDD au-dessus de 1,45 V au quotidien.</li>
+    <li>Vcore manuel ou offset positif.</li>
+    <li>Passer en 1:2 pour forcer 6400 : plus lent que 6000 en 1:1.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="in">Le gain reste modeste sur un X3D : ses 96 Mo de cache masquent la latence de la RAM. L'essentiel vient de tRFC, tREFI et tRC, plus que de la fréquence.</div></footer>
+
+<script>
+{
+const P={
+ "6000":{f:"DDR5-6000",fclk:"2000 MHz",cl:"30-36-36",ras:30,rc:66,rfc:{A:500,M:600},vdd:1.40,vddq:1.40,vddio:1.30,vsoc:1.20,gdm:"Enabled (essayer Disabled)"},
+ "6200":{f:"DDR5-6200",fclk:"2067 MHz",cl:"30-36-36",ras:30,rc:68,rfc:{A:520,M:620},vdd:1.40,vddq:1.40,vddio:1.30,vsoc:1.25,gdm:"Enabled (essayer Disabled)",clAlt:"30-38-38 si instable",vddMax:"jusqu'à 1,45 V si besoin"},
+ "6400":{f:"DDR5-6400",fclk:"2133 MHz",cl:"32-38-38",ras:32,rc:72,rfc:{A:540,M:640},vdd:1.45,vddq:1.40,vddio:1.35,vsoc:1.25,gdm:"Enabled",clAlt:"essayer 30-38-38",socMax:"1,30 V au maximum"}
+};
+const LIM={vdd:1.45,vddq:1.45,vddio:1.40,vsoc:1.30};
+const LO=1.10,HI=1.50;
+let prof="6200",die="A";
+try{const s=localStorage.getItem("oc-prof");if(P[s])prof=s;const d=localStorage.getItem("oc-die");if(d==="A"||d==="M")die=d}catch(e){}
+const fr=n=>n.toFixed(2).replace(".",",")+" V";
+const pct=v=>Math.max(0,Math.min(100,(v-LO)/(HI-LO)*100));
+function render(){
+ const p=P[prof];
+ document.getElementById("ramTitle").textContent="Timings pour "+p.f+(die==="M"?" (M-die)":" (A-die)");
+ const rows=[
+  ["DRAM Frequency","DDR5-6000",p.f,prof!=="6000"],
+  ["UCLK","= MEMCLK (1:1)","= MEMCLK (1:1)",false],
+  ["tCL-tRCD-tRP","30-36-36",p.cl+(p.clAlt?`<small>${p.clAlt}</small>`:""),p.cl!=="30-36-36"],
+  ["tRAS","76",p.ras,true],
+  ["tRC","112",p.rc,true],
+  ["tWR","auto (90)","48",true],
+  ["tRFC","auto (~884)",p.rfc[die],true],
+  ["tRFC2, tRFCsb","auto","auto",false],
+  ["tRRD_S / tRRD_L","auto","8 / 12",true],
+  ["tFAW","auto","32",true],
+  ["tWTR_S / tWTR_L","auto","4 / 16",true],
+  ["tRTP","auto","12",true],
+  ["tREFI","auto (~11 700)","50 000 → 65 535",true],
+  ["tCWL","auto","auto (= tCL - 2)",false],
+  ["Gear Down Mode","auto",p.gdm,false],
+  ["Power Down Enable","auto","Disabled",true]
+ ];
+ document.getElementById("tim").innerHTML=rows.map(r=>`<tr class="${r[3]?"chg":""}"><td>${r[0]}</td><td class="was">${r[1]}</td><td class="v">${r[2]}</td></tr>`).join("");
+ const g=[["DRAM VDD","vdd",p.vddMax],["DRAM VDDQ","vddq"],["CPU VDDIO / MC","vddio"],["CPU SoC (VSOC)","vsoc",p.socMax]];
+ document.getElementById("gauges").innerHTML=g.map(([n,k,x])=>`<div class="gauge"><div class="gl"><span>${n}</span><b>${fr(p[k])}</b></div><div class="track"><div class="bar" style="width:${pct(p[k])}%"></div><div class="lim" style="left:calc(${pct(LIM[k])}% - 1px)"></div></div><div class="gs">Limite <span class="h">${fr(LIM[k])}</span>${x?" · "+x:""}</div></div>`).join("");
+ document.getElementById("kv").innerHTML=[["Fréquence",p.f.replace("DDR5-","")+" MT/s"],["FCLK",p.fclk],["UCLK : MEMCLK","1:1"]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");
+ document.querySelectorAll(".pick button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===prof));
+ document.querySelectorAll(".die button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===die));
+}
+document.querySelectorAll(".pick button").forEach(b=>b.addEventListener("click",()=>{prof=b.dataset.p;try{localStorage.setItem("oc-prof",prof)}catch(e){}render()}));
+document.querySelectorAll(".die button").forEach(b=>b.addEventListener("click",()=>{die=b.dataset.d;try{localStorage.setItem("oc-die",die)}catch(e){}render()}));
+render();
+}
+</script>
