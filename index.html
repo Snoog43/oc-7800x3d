@@ -63,6 +63,14 @@ tr.chg td.v{color:var(--fill)}
 .kv span{display:block;font-size:13px;color:var(--mute)}
 .kv b{font:600 21px Outfit,sans-serif;white-space:nowrap}
 .note{font-size:14px;color:var(--mute)}
+.cores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.core{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.core span{display:block;font-size:13px;color:var(--mute)}
+.core b{display:block;font:600 16px Outfit,sans-serif;white-space:nowrap}
+.core i{font-style:normal;font-size:13px;font-weight:600;color:var(--fill)}
+.core .t{display:flex;gap:4px;margin-top:6px}
+.core .t u{text-decoration:none;flex:1;height:6px;border-radius:3px;background:var(--fill)}
+.core .t u.off{background:var(--line)}
 .alt{background:var(--soft)}
 .path{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 14px;overflow-wrap:anywhere}
 .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:s}
@@ -78,7 +86,7 @@ tr.chg td.v{color:var(--fill)}
 ul{padding-left:20px;margin:0}
 footer{font-size:13px;color:var(--mute)}
 @media(max-width:860px){.top .in,.grid2{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.steps li{padding:2px 0 14px 46px}.steps li::after{display:none}.cols3{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(max-width:600px){.cores{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){.bar{transition:none}}
 </style>
 
@@ -120,33 +128,43 @@ footer{font-size:13px;color:var(--mute)}
 <section class="band alt">
  <div class="in grid2">
   <div>
-   <h2>Processeur : Curve Optimizer</h2>
-   <p>Le 7800X3D n'a ni multiplicateur, ni Vcore manuel. Le Curve Optimizer baisse la tension de chaque cœur : le processeur garde son boost (~5,05 GHz) plus longtemps, en chauffant moins.</p>
+   <h2>Processeur : toutes les valeurs</h2>
+   <p>Sur le 7800X3D, AMD bloque le multiplicateur : <strong>on ne peut pas fixer une fréquence par cœur</strong>, ni un Vcore. Le processeur choisit lui-même sa fréquence, jusqu'à 5050 MHz. Ce qu'on règle, c'est la tension (Curve Optimizer) et les limites : il tient alors 5050 MHz plus souvent.</p>
    <div class="path">OC › Advanced CPU Configuration › AMD Overclocking › Precision Boost Overdrive</div>
    <div class="scroll"><table><thead><tr><th>Réglage</th><th>Valeur</th></tr></thead><tbody>
     <tr><td>Precision Boost Overdrive</td><td class="v">Advanced</td></tr>
-    <tr><td>PBO Limits</td><td class="v">Motherboard</td></tr>
-    <tr><td>Curve Optimizer</td><td class="v">All Cores</td></tr>
-    <tr><td>All Core Curve Optimizer Sign</td><td class="v">Negative</td></tr>
-    <tr class="chg"><td>All Core Curve Optimizer Magnitude</td><td class="v">20 → 25 → 30</td></tr>
-    <tr><td>Boost Override, Scalar</td><td class="v">Ne pas toucher</td></tr>
+    <tr class="chg"><td>PBO Limits</td><td class="v">Motherboard<small>origine : PPT 162 W, TDC 120 A, EDC 180 A</small></td></tr>
+    <tr class="chg"><td>Curve Optimizer</td><td class="v">All Cores, puis Per Core</td></tr>
+    <tr><td>Curve Optimizer Sign</td><td class="v">Negative</td></tr>
+    <tr class="chg"><td>Curve Optimizer Magnitude</td><td class="v">20 → 25 → 30</td></tr>
+    <tr><td>Max CPU Boost Clock Override</td><td class="v">Absent ou sans effet sur X3D</td></tr>
+    <tr><td>PBO Scalar</td><td class="v">Auto</td></tr>
     <tr><td>Platform Thermal Throttle Limit</td><td class="v">Auto (89 °C)</td></tr>
-    <tr><td>Vcore</td><td class="v">Auto, jamais manuel</td></tr>
+    <tr><td>CPU Core Voltage (Vcore)</td><td class="v">Auto, jamais manuel</td></tr>
+    <tr class="chg"><td>SMT Mode (« HT » chez AMD)</td><td class="v">Disabled, à tester<small>OC › Advanced CPU Configuration, ou AMD CBS › CPU Common Options › Performance › CCD/Core/Thread Enablement › SMT Control</small></td></tr>
+    <tr><td>CPPC / CPPC Preferred Cores</td><td class="v">Enabled</td></tr>
+    <tr><td>Global C-state Control</td><td class="v">Auto (enabled)<small>le couper bloque le boost à 5050 MHz</small></td></tr>
+    <tr class="chg"><td>Power Supply Idle Control</td><td class="v">Typical Current Idle<small>évite les reboots au repos avec un CO fort</small></td></tr>
+    <tr><td>Windows : mode d'alimentation</td><td class="v">Performances élevées</td></tr>
    </tbody></table></div>
   </div>
   <div>
-   <h3>Comment monter</h3>
+   <h3>Les 8 cœurs, tous à 5050 MHz maximum</h3>
+   <div class="cores" id="cores"></div>
+   <div class="die" role="group" aria-label="SMT" style="margin-top:12px"><span>SMT :</span><button id="smtOff" data-s="0" aria-pressed="true">Off (8 threads)</button><button id="smtOn" data-s="1" aria-pressed="false">On (16 threads)</button></div>
+   <p class="note" id="smtNote"></p>
+   <h3 style="margin-top:18px">Comment régler le Curve Optimizer</h3>
    <ul>
-    <li>Commencer à <strong>-20</strong>, valider, puis -25, puis -30.</li>
-    <li>Un CO trop fort plante souvent <strong>au repos</strong> ou en charge légère (reboot sur le bureau), pas en charge lourde.</li>
-    <li>Si un ou deux cœurs ne tiennent pas -30 : passer en <strong>Per Core</strong>, -30 partout et -15 à -20 sur les cœurs fragiles (CoreCycler les désigne).</li>
+    <li>All Cores à <strong>-20</strong>, valider, puis -25, puis -30.</li>
+    <li>Un CO trop fort plante souvent <strong>au repos</strong> (reboot sur le bureau), pas en charge lourde.</li>
+    <li>Final en <strong>Per Core</strong> : -30 sur les cœurs qui tiennent, -15 à -20 sur ceux que CoreCycler fait planter. Les valeurs par cœur ci-dessus sont un point de départ, chaque puce est différente.</li>
    </ul>
    <div class="kv" style="margin-top:16px">
-    <div><span>Vcore en jeu, à -25/-30</span><b>≈ 1,05–1,15 V</b></div>
-    <div><span>Températures</span><b>≈ -5 à -10 °C</b></div>
+    <div><span>Fréquence de base</span><b>4200 MHz</b></div>
+    <div><span>En jeu, avec CO</span><b>≈ 4850–5050</b></div>
+    <div><span>Vcore en jeu</span><b>≈ 1,05–1,15 V</b></div>
     <div><span>VSOC, limite absolue</span><b style="color:var(--hot)">1,30 V</b></div>
    </div>
-   <p class="note" style="margin-top:10px">Valeurs typiques, chaque puce est différente.</p>
   </div>
  </div>
 </section>
@@ -233,10 +251,18 @@ function render(){
  document.getElementById("gauges").innerHTML=g.map(([n,k,x])=>`<div class="gauge"><div class="gl"><span>${n}</span><b>${fr(p[k])}</b></div><div class="track"><div class="bar" style="width:${pct(p[k])}%"></div><div class="lim" style="left:calc(${pct(LIM[k])}% - 1px)"></div></div><div class="gs">Limite <span class="h">${fr(LIM[k])}</span>${x?" · "+x:""}</div></div>`).join("");
  document.getElementById("kv").innerHTML=[["Fréquence",p.f.replace("DDR5-","")+" MT/s"],["FCLK",p.fclk],["UCLK : MEMCLK","1:1"]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");
  document.querySelectorAll(".pick button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===prof));
- document.querySelectorAll(".die button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===die));
+ document.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===die));
 }
+let smt=0;
+function cores(){
+ document.getElementById("cores").innerHTML=Array.from({length:8},(_,i)=>`<div class="core"><span>Cœur ${i}</span><b>5050 MHz</b><i>CO -25 à -30</i><div class="t"><u></u><u class="${smt?"":"off"}"></u></div></div>`).join("");
+ document.getElementById("smtNote").textContent=smt?"SMT On : 16 threads, mieux pour le streaming, l'encodage et beaucoup d'applis ouvertes à côté du jeu.":"SMT Off : 1 thread par cœur, chaque jeu a le cœur entier pour lui. Gain possible sur les 1 % les plus bas dans certains jeux, perte dans d'autres : comparer ses jeux dans les deux modes, et remettre On si rien ne s'améliore.";
+ document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===smt));
+}
+document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{smt=+b.dataset.s;cores()}));
+cores();
 document.querySelectorAll(".pick button").forEach(b=>b.addEventListener("click",()=>{prof=b.dataset.p;try{localStorage.setItem("oc-prof",prof)}catch(e){}render()}));
-document.querySelectorAll(".die button").forEach(b=>b.addEventListener("click",()=>{die=b.dataset.d;try{localStorage.setItem("oc-die",die)}catch(e){}render()}));
+document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{die=b.dataset.d;try{localStorage.setItem("oc-die",die)}catch(e){}render()}));
 render();
 }
 </script>
